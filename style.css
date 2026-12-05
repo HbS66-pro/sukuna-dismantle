@@ -1,0 +1,328 @@
+:root {
+  --bg: #0c0d14;
+  --panel: rgba(14, 15, 22, 0.74);
+  --border: rgba(255, 255, 255, 0.14);
+  --crimson: #e6243a;
+  --crimson-glow: rgba(230, 36, 58, 0.55);
+  --text: #eceef4;
+  --muted: #9aa2b6;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+#scene-container {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+#impact-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+  background: radial-gradient(circle at center, transparent 42%, rgba(10, 4, 8, 0.6) 100%);
+  opacity: 0.72;
+  will-change: opacity, background;
+}
+
+/* 纯 GPU 零拷贝瞬白高反差爆闪（不触发 WebGL 离屏滤镜卡顿） */
+#impact-overlay.flash-white {
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.42) 0%, rgba(15, 5, 10, 0.78) 100%);
+  opacity: 1;
+}
+
+#impact-overlay.flash-active {
+  background: radial-gradient(circle at center, rgba(255, 65, 35, 0.22) 0%, rgba(165, 10, 22, 0.62) 100%);
+  opacity: 1;
+}
+
+/* 顶部 HUD */
+.hud-top {
+  position: fixed;
+  top: 16px;
+  left: 20px;
+  right: 20px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+
+.badge-jp {
+  font-family: "SimSun", serif;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--crimson);
+  color: #fff;
+  letter-spacing: 1px;
+}
+
+.brand h1 {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.tag-v1 {
+  font-size: 11px;
+  color: var(--muted);
+  border-left: 1px solid var(--border);
+  padding-left: 9px;
+}
+
+.controls-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  padding: 8px 13px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: background 140ms ease, border-color 140ms ease, transform 80ms ease;
+}
+
+.btn:hover {
+  background: rgba(34, 38, 52, 0.9);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #c91c34, #8c1224);
+  border-color: rgba(255, 90, 110, 0.55);
+  box-shadow: 0 0 18px rgba(201, 28, 52, 0.35);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #e0223d, #a4162b);
+}
+
+.btn-primary.active {
+  background: rgba(26, 30, 42, 0.85);
+  border-color: rgba(255, 80, 95, 0.7);
+  box-shadow: none;
+}
+
+.btn-icon {
+  padding: 8px 10px;
+}
+
+/* 状态条 */
+.status-banner {
+  position: fixed;
+  top: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  padding: 6px 14px;
+  font-size: 12px;
+  color: #d6dce8;
+  background: rgba(12, 13, 20, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.status-banner.is-error {
+  color: #ff9aa6;
+  border-color: rgba(255, 70, 90, 0.5);
+}
+
+/* 左下角摄像头小窗 */
+.cam-panel {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  width: 268px;
+  z-index: 30;
+  background: var(--panel);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.cam-panel.is-charging {
+  border-color: #ffae42;
+  box-shadow: 0 0 18px rgba(255, 174, 66, 0.45);
+}
+
+.cam-panel.is-ready {
+  border-color: var(--crimson);
+  box-shadow: 0 0 24px var(--crimson-glow);
+}
+
+.cam-panel.is-fired {
+  border-color: #ffffff;
+  box-shadow: 0 0 32px rgba(255, 255, 255, 0.85);
+}
+
+.cam-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(8, 9, 14, 0.65);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #677085;
+  transition: background 120ms ease, box-shadow 120ms ease;
+}
+
+.cam-panel.is-charging .dot {
+  background: #ffae42;
+  box-shadow: 0 0 8px #ffae42;
+}
+
+.cam-panel.is-ready .dot {
+  background: #ff2b44;
+  box-shadow: 0 0 10px #ff2b44;
+}
+
+.cam-panel.is-fired .dot {
+  background: #ffffff;
+  box-shadow: 0 0 12px #ffffff;
+}
+
+.cam-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #0a0b10;
+}
+
+#webcam {
+  display: none;
+}
+
+#hand-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cam-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+  padding: 12px;
+}
+
+.cam-placeholder small {
+  font-size: 11px;
+  color: #6f788f;
+}
+
+.cam-placeholder.hidden {
+  display: none;
+}
+
+/* 右下角快捷键提示 */
+.hud-guide {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 30;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+  text-align: right;
+  pointer-events: none;
+}
+
+.hud-guide b {
+  color: #f0f2f8;
+}
+
+.hud-guide code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 11px;
+}
+
+@media (max-width: 760px) {
+  .hud-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .controls-bar {
+    flex-wrap: wrap;
+  }
+  .cam-panel {
+    width: 190px;
+  }
+  .hud-guide {
+    display: none;
+  }
+}

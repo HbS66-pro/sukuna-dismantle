@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>宿傩 · 网状「解」 | 新宿手势斩击</title>
+  <link rel="stylesheet" href="./style.css" />
+  <!-- MediaPipe Hands（用于摄像头 21 点手部骨骼实时追踪） -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <!-- 3D 新宿主视口 -->
+  <div id="scene-container"></div>
+
+  <!-- MAPPA 风格顿帧暗角特效层（无汉字，纯画面冲击） -->
+  <div id="impact-overlay"></div>
+
+  <!-- 顶部极简 HUD -->
+  <header class="hud-top">
+    <div class="brand">
+      <span class="badge-jp">御廚子</span>
+      <h1>宿傩 · 网状「解」</h1>
+      <span class="tag-v1">V1 剑指专精版</span>
+    </div>
+    <div class="controls-bar">
+      <button id="btn-camera" class="btn btn-primary">开启摄像头剑指</button>
+      <button id="btn-cast" class="btn">网状「解」 (Space)</button>
+      <button id="btn-reset" class="btn">复原大楼 (R)</button>
+      <button id="btn-mute" class="btn btn-icon" title="开关音效">🔊</button>
+    </div>
+  </header>
+
+  <!-- 顶部状态提示条 -->
+  <div id="status-banner" class="status-banner">
+    提示：点击「开启摄像头剑指」体验手势挥斩，或直接按 <b>空格 / 点击画面</b> 触发网状「解」
+  </div>
+
+  <!-- 左下角摄像头手部骨骼小窗（同款布局） -->
+  <aside id="cam-panel" class="cam-panel is-idle">
+    <div class="cam-header">
+      <span id="gesture-dot" class="dot"></span>
+      <span id="gesture-label">手势待机</span>
+    </div>
+    <div class="cam-viewport">
+      <video id="webcam" playsinline muted></video>
+      <canvas id="hand-canvas" width="320" height="240"></canvas>
+      <div id="cam-placeholder" class="cam-placeholder">
+        <span>未开启摄像头</span>
+        <small>食指+中指并拢 → 快速一挥</small>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 右下角极简操作指南 -->
+  <footer class="hud-guide">
+    <div><b>单手剑指</b>（食指+中指并拢）→ 红光亮起 → <b>快速一挥</b></div>
+    <div><code>Space</code> / 点击画面：手动触发　·　<code>R</code>：复原新宿主楼</div>
+  </footer>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
